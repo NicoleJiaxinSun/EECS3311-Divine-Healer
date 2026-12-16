@@ -4,8 +4,16 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 final class GameSession {
+    // Reject credential handling before any model call, history entry or tool invocation.
+    private static final Pattern CREDENTIAL = Pattern.compile(
+            "(?i)\\b(?:credentials?|passwords?|passphrases?|api[ _-]?keys?|"
+            + "secret\\b(?:\\W+\\w+){0,2}\\W+tokens?|"
+            + "(?:access|auth|refresh|secret|bearer|api)[ _-]?tokens?|bearer\\s+\\S+|"
+            + "(?:sk-|dfx_)[a-z0-9_-]{12,})\\b");
+
     static final String TITLE = "The Divine Healer's Estate";
     static final String HELP = "Commands: inspect <household>, evidence, "
             + "talk <npc>, talk-ai <npc>, submit <evidence-id> <npc>, appoint, "
@@ -25,6 +33,10 @@ final class GameSession {
         String line = input.strip();
         if (line.isEmpty()) {
             return List.of();
+        }
+
+        if (CREDENTIAL.matcher(line).find()) {
+            return List.of("I cannot handle account credentials. Please enter a game action.");
         }
 
         String[] parts = line.split("\\s+", 2);

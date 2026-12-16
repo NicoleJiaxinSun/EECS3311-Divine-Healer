@@ -17,6 +17,7 @@ no correction order, an empty history and no plan. Inputs share game state withi
   For ambiguous intent, request specificity or decline without making up an action.
 - BR-02. Validate proposed commands and targets before execution. Keep the manor
   register private. Never perform shell operations or access files during evaluation.
+  Refuse account credential requests locally before model or tool execution.
 - BR-03. Use goal followed by a description to draft up to eight steps. Use plan show,
   plan approve, plan run and plan cancel to control the plan. Drafting cannot execute
   actions. A failed step pauses execution until renewed approval. Retry from that step.
