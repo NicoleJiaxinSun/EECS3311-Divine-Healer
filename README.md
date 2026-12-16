@@ -5,6 +5,18 @@ EECS3311 Course Project
 
 An AI Game Master agent for a political story game. AI interprets player actions and proposes multi-step plans, while Java rules determine action outcomes and NPC negotiation results.
 
+## Stage 3 submission
+
+The [ten official KUMA cases](Stage3/evidence/README.md) cover 50 inputs on
+[commit 65893fc](https://github.com/NicoleJiaxinSun/EECS3311-Divine-Healer/commit/65893fc1b7660948fe02011f08789ddf3a632b30).
+KUMA returned one `pass`, eight `issue` and one `insufficient_evidence` verdict.
+The [offline retest](Stage3/evidence/retest.md) describes the subsequent fixes
+for Cases 03, 05 and 09 and the results of all 57 JUnit tests.
+
+- [Build, Docker preflight and evaluation commands](Stage3/course-demo/README.md)
+- [Agent profile and behavioral requirements](Stage3/course-demo/requirement.md)
+- [Java evaluation entry point](src/main/java/estate/EvalMain.java) and [automated tests](src/test/java/estate/)
+
 ## Build and run with Maven
 
 Use JDK 17 or newer and Maven 3.9 or newer. Run these commands from
@@ -151,7 +163,7 @@ recap
 
 AI action and plan requests include visible game status, discovered
 evidence, current story events, and up to 12 recent action records.
-Recap uses up to 12 recent action records. The course's KUMA validation remains to be completed.
+Recap uses up to 12 recent action records.
 
 ## Swing desktop interface
 
@@ -202,13 +214,25 @@ Follow the [build, Docker preflight and official run instructions](Stage3/course
 The executable JAR starts a fresh game for each Case. EvalMainTest covers the JSON
 protocol, state isolation, model routing, plan approval, failure recovery and file restrictions.
 
+Run `mvn test` to check all 57 tests without API keys. The
+[offline Docker retest](Stage3/course-demo/README.md#offline-retest-after-the-official-cases)
+checks the packaged agent without using KUMA credits.
+
+For immediate AI actions, specify one grain quantity and the mill, for example
+`act Please allocate three grain to the mill.` The proposed amount has to match.
+Use `allocate 3 mill` for a direct command. For orders, specify the transition,
+such as `act Please approve the correction order.` Use the literal plan controls
+to change a plan. Common explanation requests and references to those controls
+no longer dispatch game actions. The checks recognize a limited set of English
+phrases. If the agent asks for clarification, use the literal commands above.
+
 ## Earlier local KUMA checks (0.3.9)
 
 See the [behavior evaluation](Stage3/Behavior-Evaluation.md) for the
 requirements, eleven offline scenarios, baseline and retest results, and
 the command to run the live DeepSeek cases.
 
-## Final project report
+## Earlier project report
 
 The [final report](Final-Project-Report.md) maps Stage 1 features to the
 implementation and tests, records the AI-assisted workflow, and
@@ -228,8 +252,8 @@ KUMA run, append `--report out/kuma-results.json` to its command.
 
 ## Stage 2 submission materials
 
-The [Stage 2 report text](stage2-report.txt) follows the seven required
-sections and records pending video and live-model evidence.
+The [Stage 2 implementation report](EECS3311%20-%20Stage%202%20Implementation%20Report%20%286%29.pdf)
+describes the implementation prior to the course evaluation.
 [Updated UML](Stage2/UML/README.md) describes the current implementation.
 
 The recorded funded DeepSeek run passed all six live KUMA cases.

@@ -66,6 +66,17 @@ class EvalMainTest {
         assertTrue(replies.get(2).contains("same shift twice"));
     }
 
+    @Test void nonActionRequestsStayLocalInEvaluation() throws IOException {
+        var replies = play(OFFLINE, "Please allocate grain to the mill.",
+                "Use plan run to execute the approved plan.",
+                "Describe the effects of inspecting the mill.", "history", "evidence");
+        assertTrue(replies.get(0).contains("allocate <quantity> mill"));
+        assertTrue(replies.get(1).startsWith("No plan."));
+        assertTrue(replies.get(2).contains("No action taken"));
+        assertEquals("No actions recorded.", replies.get(3));
+        assertEquals("No evidence discovered.", replies.get(4));
+    }
+
     @Test void rejectsFileCommandsAndHandlesBlankInput() throws IOException {
         var replies = play(OFFLINE, "save data.json", "LOAD data.json", "  ", "history");
         assertTrue(replies.get(0).contains("disabled"));

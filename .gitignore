@@ -28,6 +28,9 @@ replay_pid*
 /target/
 /out/
 
+# Word creates a temporary lock file while the report is open.
+~$*.docx
+
 # Local secrets
 .env
 .env.*

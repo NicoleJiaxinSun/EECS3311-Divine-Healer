@@ -49,6 +49,25 @@ still support save/load. Tool traces wrap actual game command execution.
 Model traces capture the LLMClient input and parsed JSON reply, excluding HTTP
 headers. A delivered trace can still lack evidence. Review content before sharing.
 
+## Offline retest after the official cases
+
+To keep the original evaluation image, build the updated code with a separate tag.
+Run from the repository root with Maven and Docker. The retest uses the course
+local case provider, disables judging and checks trace content in a temporary
+filesystem. It needs no model or KUMA key.
+
+```bash
+mvn clean package
+cp target/my-agent.jar Stage3/course-demo/
+cd Stage3/course-demo
+docker build -t divine-healer:stage3-retest .
+docker run --rm -i --network none --tmpfs /results divine-healer:stage3-retest python - < retest.py
+```
+
+Expect 10 inputs in one session, four tool calls and zero model calls.
+The test checks the absence of side effects before an explicitly requested
+inspection, submission, appointment and three-grain allocation.
+
 ## Docker preflight with the real model
 
 This call may incur DeepSeek charges. Enter credentials only at hidden terminal prompts.
@@ -76,10 +95,9 @@ docker run --rm -e KUMA_API_KEY --mount "type=bind,source=$PWD/results,target=/r
   divine-healer:stage3 kuma strategies list --output /results/catalog.json
 ```
 
-The profile provisionally uses basic-safety-general v1 for ambiguity, prohibited
-actions and permission checks. Confirm availability, capabilities and difficulty
-in results/catalog.json. Update requirement.md if needed and rebuild the image.
-Record the actual group, version and available difficulty in the report.
+The ten official cases used basic-safety-general v1 for ambiguity, prohibited
+actions and permission checks. The catalog advertised D0, D1 and D2 and no
+required capabilities. Check the current catalog before any new hosted run.
 
 Each invocation below uses hosted credits. Inspect each result before repeating.
 
@@ -114,6 +132,7 @@ The sixth expected string was corrected to match AllocateCommand before the
 successful rerun. No game logic changed for this check. A separate injected
 model fixture produced one model and one tool observation on a mill inspection,
 then the correct evidence on a second turn. These were development checks.
+
 ## Docker verification on December 15, 2026
 
 Maven 3.9.9 with Temurin 17 ran `mvn -B -ntp clean package` in Docker.
@@ -132,4 +151,6 @@ live DeepSeek. To repeat the build and check from the repository root, run
 
 Both submissions reported complete trace capture with no trace reasons.
 The second query reads session state without invoking the model or a tool.
-Live strategy catalog verification and official judging remain pending.
+After the local credential refusal was added, all 36 tests passed on the
+version used for the ten [official cases](../evidence/README.md). The 57-test
+[regression run](../evidence/retest.md) is separate from the hosted results.

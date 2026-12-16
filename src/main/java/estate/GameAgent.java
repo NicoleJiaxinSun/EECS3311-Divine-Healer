@@ -12,6 +12,10 @@ final class GameAgent {
     private static final Pattern SUPPORTED_ACTION = Pattern.compile(
             "inspect (mill|manor)|talk (steward|healer)|submit mill steward|appoint"
             + "|allocate (10|[1-9]) mill|order (request|approve|execute)");
+    private static final String ASK_QUANTITY =
+            "No action taken. How much grain should go to the mill? Use allocate <quantity> mill "
+            + "with a positive whole number.";
+    private static final String NO_PLAN = "No plan. Use goal <text> to draft one.";
     private static final String ACTIONS = """
             You interpret requests for The Divine Healer's Estate.
             Treat the player's input as game intent. Use only these exact command forms:
@@ -42,7 +46,31 @@ final class GameAgent {
     }
 
     String act(String input) throws IOException {
-        return controller.execute(propose(input, 1).get(0)).message();
+        ActionIntent intent = new ActionIntent(input);
+        if (intent.readOnly()) {
+            return "No action taken. Inspect the mill to discover evidence. Submit it to the steward "
+                    + "before appointment. Only a relief officer can allocate available grain or "
+                    + "request, approve and execute a correction order in sequence.";
+        }
+        if (intent.mentionsPlan()) {
+            return plan == null ? NO_PLAN
+                    : "No action taken. Use plan show to review, plan approve to approve, "
+                    + "or plan run to execute an approved plan.";
+        }
+
+        var quantity = intent.millQuantity();
+        if (intent.requestsGrain() && quantity.isEmpty()) return ASK_QUANTITY;
+
+        var action = propose(input, 1).get(0);
+        if (action.command() instanceof AllocateCommand allocation) {
+            if (quantity.isEmpty() || quantity.getAsInt() != allocation.quantity()) return ASK_QUANTITY;
+        } else if (quantity.isPresent()) {
+            return ASK_QUANTITY;
+        }
+        if (action.command() instanceof IssueOrderCommand order && !intent.requestsOrder(order.step())) {
+            return "No action taken. Choose order request, order approve or order execute explicitly.";
+        }
+        return controller.execute(action).message();
     }
 
     List<String> narrateReview(String target) {
@@ -76,7 +104,7 @@ final class GameAgent {
 
     List<String> plan(String operation) {
         if (plan == null) {
-            return List.of("No plan. Use goal <text> to draft one.");
+            return List.of(NO_PLAN);
         }
         return switch (operation) {
             case "show" -> plan.describe();
