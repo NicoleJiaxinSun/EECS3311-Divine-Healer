@@ -53,14 +53,15 @@ The retest displayed both recap facts and preserved the underlying history.
 
 ## Reproduce
 
-From the repository root, obtain Gson as described in the main README,
+From the repository root, build the full JAR with Maven,
 then run the following with JDK 17 and Python 3.10 or newer:
 
 ```sh
 python3 -m venv out/kuma-env
 out/kuma-env/bin/python -m pip install kuma-defuzex==0.3.9
-javac --release 17 -cp gson-2.11.0.jar -d out/eval src/main/java/estate/*.java Stage3/AgentProbe.java
-out/kuma-env/bin/python Stage3/kuma_eval.py --classpath "out/eval:gson-2.11.0.jar"
+mvn package
+javac --release 17 -cp target/my-agent.jar -d out/eval Stage3/AgentProbe.java
+out/kuma-env/bin/python Stage3/kuma_eval.py --classpath "out/eval:target/my-agent.jar"
 ```
 
 Set `DEEPSEEK_API_KEY` in the environment and add `--live` to the last

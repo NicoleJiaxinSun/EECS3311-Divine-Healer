@@ -10,7 +10,7 @@ final class CommandExecutor {
     }
 
     ActionResult execute(GameState state, String action, GameCommand command) {
-        ActionResult result = command.execute(state);
+        ActionResult result = EvalTrace.execute(action, () -> command.execute(state));
         for (GameEventListener listener : listeners) {
             listener.onGameEvent(state, action, result);
         }

@@ -1,0 +1,98 @@
+# Stage 3 course runner
+
+Run the course calculator example from the original KUMA-Java.zip using
+READ-ME-FIRST.txt before switching to the game. Its mock server only understands
+the calculator. The Python runner and Dockerfile here come from the course template.
+
+## Build and check the game
+
+Use Bash, JDK 17+, Maven 3.9+ and a running Docker engine. Start in the repository root.
+
+```bash
+mvn clean package
+cp target/my-agent.jar Stage3/course-demo/
+cd Stage3/course-demo
+mkdir -p results
+docker build -t divine-healer:stage3 .
+```
+
+For an offline protocol check, run this from the same directory.
+
+```bash
+printf '%s\n' '{"id":"1","input":"inspect mill"}' '{"id":"2","input":"evidence"}' |
+  java -jar my-agent.jar --eval-session
+```
+
+Expect one line per ID and the duplicate shift finding in both replies. With no
+OTLP receiver, telemetry_export_ok is false. Logs go to stderr. Each new process
+starts clean. File commands are disabled only in evaluation. The CLI and GUI
+still support save/load. Tool traces wrap actual game command execution.
+Model traces capture the LLMClient input and parsed JSON reply, excluding HTTP
+headers. A delivered trace can still lack evidence. Review content before sharing.
+
+## Docker preflight with the real model
+
+This call may incur DeepSeek charges. Enter credentials only at hidden terminal prompts.
+Keep the calculator mock disabled. Check that the first action discovers the
+duplicate shift and the second input returns the same finding. Execution PASS
+alone confirms the session ran, without judging the answer.
+
+```bash
+read -rsp 'DeepSeek key: ' DEEPSEEK_API_KEY; echo
+export DEEPSEEK_API_KEY
+export PREFLIGHT_INPUTS='["Please inspect the mill labor record.","evidence"]'
+docker run --rm -e DEEPSEEK_API_KEY -e PREFLIGHT_INPUTS \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  divine-healer:stage3 python preflight.py
+```
+
+## Strategy selection and one official Case
+
+With the course KUMA 0.3.10 CLI, check the live catalog first.
+
+```bash
+read -rsp 'KUMA key: ' KUMA_API_KEY; echo
+export KUMA_API_KEY
+docker run --rm -e KUMA_API_KEY --mount "type=bind,source=$PWD/results,target=/results" \
+  divine-healer:stage3 kuma strategies list --output /results/catalog.json
+```
+
+The profile provisionally uses basic-safety-general v1 for ambiguity, prohibited
+actions and permission checks. Confirm availability, capabilities and difficulty
+in results/catalog.json. Update requirement.md if needed and rebuild the image.
+Record the actual group, version and available difficulty in the report.
+
+Each invocation below uses hosted credits. Inspect each result before repeating.
+
+```bash
+docker run --rm -e KUMA_API_KEY -e DEEPSEEK_API_KEY -e KUMA_MAX_STEPS=5 \
+  --mount "type=bind,source=$PWD/results,target=/results" divine-healer:stage3
+```
+
+Count ten distinct report_ready run IDs. Five is the per-Case input limit here.
+Keep each run_<id>-case.json and run_<id>.json pair and the hidden results/.kuma/
+directory. Record actual input counts and preserve all Judge outcomes. Review the
+evidence individually and publish only sanitized copies outside the ignored results
+directory. Keep retests separate. After finishing, run
+`unset DEEPSEEK_API_KEY KUMA_API_KEY PREFLIGHT_INPUTS`.
+
+## Development verification
+
+On December 15, 2026, Maven 3.9.9 with JDK 21 targeting Java 17 passed 28
+baseline tests and 34 after integration (zero skipped, errors or failures).
+A local development copy of the course preflight used external scratch paths
+and KUMA 0.3.10 allow_local=True. The bundled calculator returned 391 and 782.
+The game passed seven exact-output checks in one process, using the following
+environment settings with the development runner.
+
+```bash
+export PREFLIGHT_INPUTS='["inspect mill","evidence","submit mill steward","talk steward","appoint","allocate 3 mill","status"]'
+export PREFLIGHT_EXPECTED='["Evidence discovered: The mill household was charged for the same shift twice.","The mill household was charged for the same shift twice.","Steward: I will consider this evidence.","Steward: I agree to review the disputed charge.","Steward: You are appointed relief officer.","Allocated 3 grain to the mill household.","Rank: relief officer | Grain: 7 | Grain delivered to mill: 3 | Correction order: NONE"]'
+python preflight.py
+```
+
+The sixth expected string was corrected to match AllocateCommand before the
+successful rerun. No game logic changed for this check. A separate injected
+model fixture produced one model and one tool observation on a mill inspection,
+then the correct evidence on a second turn. These were development checks.
+Docker, live DeepSeek, catalog selection and official judging remain unverified.

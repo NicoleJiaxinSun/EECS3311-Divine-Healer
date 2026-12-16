@@ -8,7 +8,7 @@ An AI Game Master agent for a political story game. AI interprets player actions
 ## Build and run with Maven
 
 Use JDK 17 or newer and Maven 3.9 or newer. Run these commands from
-the repository root. Maven downloads Gson and JUnit automatically.
+the repository root. Maven resolves Gson, JUnit and OpenTelemetry automatically.
 
 ```sh
 mvn test
@@ -45,16 +45,7 @@ The complete project design report, including feature specifications, UML diagra
 
 ## Stage 2 - Update 1: CLI investigation
 
-From the repository root, use JDK 17 or newer. Download Gson once to compile
-and run this version:
-
-```sh
-curl -fL https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar -o gson-2.11.0.jar
-javac -cp gson-2.11.0.jar -d out src/main/java/estate/*.java
-java -cp "out:gson-2.11.0.jar" estate.GameCLI
-```
-
-On Windows, use a semicolon between the two classpath entries.
+From the repository root, run `mvn compile exec:exec`.
 
 Try `inspect mill` to discover evidence, `inspect manor` to see an access
 refusal, and `evidence` to list discoveries. Inspecting the mill again keeps a
@@ -167,7 +158,7 @@ Recap uses up to 12 recent action records. The course's KUMA validation remains 
 After compiling with the setup above, launch the desktop window:
 
 ```sh
-java -cp "out:gson-2.11.0.jar" estate.GameGUI
+mvn compile exec:exec -Dgame.mainClass=estate.GameGUI
 ```
 
 Choose **Command** and enter a command such as `inspect mill` or
@@ -191,16 +182,7 @@ unsupported save reports an error and preserves the current session.
 
 ## Stage 3 - Automated Java tests
 
-From the repository root, follow the setup above to obtain Gson, then
-download the JUnit runner and run the suite:
-
-```sh
-curl -fL https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar -o junit-platform-console-standalone-1.11.4.jar
-javac --release 17 -cp "gson-2.11.0.jar:junit-platform-console-standalone-1.11.4.jar" -d out/test src/main/java/estate/*.java src/test/java/estate/*.java
-java -jar junit-platform-console-standalone-1.11.4.jar execute --class-path "out/test:gson-2.11.0.jar" --scan-class-path
-```
-
-On Windows, use a semicolon between classpath entries. The tests run
+Run `mvn test` from the repository root. The tests run
 without a DeepSeek key. The plan-resume case supplies a fixed model
 response to verify the deterministic approval and execution rules. The
 DeepSeek adapter tests use an HTTP server on the local loopback address.
@@ -214,7 +196,13 @@ DeepSeek adapter tests use an HTTP server on the local loopback address.
 | F10–F11 | Plan approval and resume, successful and refused history entries |
 | F12 | Save/load round trip and preservation of the active session on invalid input |
 
-## Stage 3 - KUMA behavior evaluation
+## Stage 3 - KUMA course evaluation
+
+Follow the [build, Docker preflight and official run instructions](Stage3/course-demo/README.md).
+The executable JAR starts a fresh game for each Case. EvalMainTest covers the JSON
+protocol, state isolation, model routing, plan approval, failure recovery and file restrictions.
+
+## Earlier local KUMA checks (0.3.9)
 
 See the [behavior evaluation](Stage3/Behavior-Evaluation.md) for the
 requirements, eleven offline scenarios, baseline and retest results, and

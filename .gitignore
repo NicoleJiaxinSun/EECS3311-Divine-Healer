@@ -33,3 +33,8 @@ replay_pid*
 .env.*
 !.env.example
 config.local.json
+
+# KUMA raw evidence and local course builds
+/Stage3/course-demo/results/
+/Stage3/course-demo/.kuma/
+**/__pycache__/
