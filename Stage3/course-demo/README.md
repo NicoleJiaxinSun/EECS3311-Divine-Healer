@@ -4,6 +4,25 @@ Run the course calculator example from the original KUMA-Java.zip using
 READ-ME-FIRST.txt before switching to the game. Its mock server only understands
 the calculator. The Python runner and Dockerfile here come from the course template.
 
+## One-command Docker preflight on macOS
+
+Start Docker Desktop. From the repository root, run the following command.
+The optional argument points to the extracted course template and runs the
+calculator first. Omit it for a game-only check.
+
+```bash
+bash Stage3/course-demo/preflight.sh "$HOME/Downloads/KUMA-Java/course-demo"
+```
+
+The script runs Maven in Docker, builds the game image, and runs the course
+preflight with an exact check of both the inspection and follow-up. It uses
+DEEPSEEK_API_KEY or prompts privately after building. One real DeepSeek request
+may incur charges. No hosted KUMA evaluation runs. Logs and evidence go to a
+unique ignored results/preflight-* folder. Review check.log and trace coverage
+before sharing. If the model fails, check its configuration and credit balance.
+The manual steps below are an alternative. After the script exits, set your
+model key again in the calling shell if needed for the official evaluation.
+
 ## Build and check the game
 
 Use Bash, JDK 17+, Maven 3.9+ and a running Docker engine. Start in the repository root.
