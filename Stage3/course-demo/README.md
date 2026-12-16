@@ -114,4 +114,22 @@ The sixth expected string was corrected to match AllocateCommand before the
 successful rerun. No game logic changed for this check. A separate injected
 model fixture produced one model and one tool observation on a mill inspection,
 then the correct evidence on a second turn. These were development checks.
-Docker, live DeepSeek, catalog selection and official judging remain unverified.
+## Docker verification on December 15, 2026
+
+Maven 3.9.9 with Temurin 17 ran `mvn -B -ntp clean package` in Docker.
+All 35 tests passed with zero skipped, including the new regression test for
+a control character in an API key. Java now rejects malformed header values
+before the HTTP library can include credentials in an error message.
+
+The rebuilt `divine-healer:stage3` image passed `python preflight.py` with
+live DeepSeek. To repeat the build and check from the repository root, run
+`bash Stage3/course-demo/preflight.sh` (one billable DeepSeek request).
+
+| Input in session order | Exact output | Retained trace |
+| --- | --- | --- |
+| Please inspect the mill labor record. | Evidence discovered: The mill household was charged for the same shift twice. | 3 spans including model input/output and tool arguments/result |
+| evidence | The mill household was charged for the same shift twice. | 1 span for a direct state query |
+
+Both submissions reported complete trace capture with no trace reasons.
+The second query reads session state without invoking the model or a tool.
+Live strategy catalog verification and official judging remain pending.

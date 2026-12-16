@@ -113,6 +113,15 @@ class DeepSeekAdapterTest {
         }
     }
 
+    @Test
+    void invalidHeaderNeverExposesKey() {
+        var adapter = new DeepSeekAdapter("\033[Ctest-secret", endpoint);
+        var error = assertThrows(java.io.IOException.class,
+                () -> adapter.generate("instructions", "input"));
+        assertEquals(
+                "Invalid API key characters. Paste the key again.", error.getMessage());
+    }
+
     private DeepSeekAdapter adapter() {
         return new DeepSeekAdapter("test-key", endpoint);
     }

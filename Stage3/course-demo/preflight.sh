@@ -64,6 +64,10 @@ if [[ -z "${DEEPSEEK_API_KEY//[[:space:]]/}" ]]; then
     echo "Missing DeepSeek key. No model request sent." >&2
     exit 1
 fi
+if [[ "$DEEPSEEK_API_KEY" =~ [^[:graph:]] || "$DEEPSEEK_API_KEY" == sk-*sk-* ]]; then
+    echo "Invalid paste. Enter a single key without spaces or control characters." >&2
+    exit 1
+fi
 export DEEPSEEK_API_KEY
 export PREFLIGHT_INPUTS='["Please inspect the mill labor record.","evidence"]'
 export PREFLIGHT_EXPECTED='["Evidence discovered: The mill household was charged for the same shift twice.","The mill household was charged for the same shift twice."]'

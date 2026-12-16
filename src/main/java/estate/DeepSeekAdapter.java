@@ -34,6 +34,11 @@ final class DeepSeekAdapter implements LLMClient {
     public JsonObject generate(String instructions, String input) throws IOException {
         String configuredKey = LocalConfiguration.apiKey(apiKey, Path.of("config.local.json"));
 
+        // HttpRequest includes invalid header values in its exception message.
+        if (!configuredKey.matches("[!-~]+")) {
+            throw new IOException("Invalid API key characters. Paste the key again.");
+        }
+
         String body = gson.toJson(Map.of(
                 "model", "deepseek-flash",
                 "thinking", Map.of("type", "disabled"),
